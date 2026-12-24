@@ -14,6 +14,7 @@ const navLinks = [
   { href: "/quienes-somos", label: "Quiénes somos" },
   { href: "/noticias", label: "Noticias" },
   { href: "/tienda", label: "Tienda" },
+  { href: "/trabaja-con-nosotros", label: "Sumate" },
   { href: "/contacto", label: "Contacto" },
 ];
 const subscribeToClient = () => () => {};

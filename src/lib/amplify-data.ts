@@ -9,6 +9,8 @@ import type {
   Producto,
   ProductoVariante,
   ProgramaDonacion,
+  FormularioSumate,
+  FormularioSumateEstado,
 } from "@/types/database";
 import {
   assertDataResult,
@@ -105,6 +107,21 @@ function mapPrograma(row: any): ProgramaDonacion {
     link_mercadopago: row.linkMercadopago,
     activo: row.activo ?? true,
     orden: Number(row.orden ?? 0),
+    creado_en: asIso(row.creadoEn ?? row.createdAt),
+    actualizado_en: asIso(row.actualizadoEn ?? row.updatedAt),
+  };
+}
+
+function mapFormularioSumate(row: any): FormularioSumate {
+  return {
+    id: row.id,
+    nombre: row.nombre,
+    email: row.email,
+    telefono: row.telefono ?? null,
+    area_interes: row.areaInteres,
+    disponibilidad: row.disponibilidad,
+    mensaje: row.mensaje,
+    estado: (row.estado ?? "nuevo") as FormularioSumateEstado,
     creado_en: asIso(row.creadoEn ?? row.createdAt),
     actualizado_en: asIso(row.actualizadoEn ?? row.updatedAt),
   };
@@ -372,6 +389,47 @@ export async function deleteProgramaDonacion(id: string) {
 export async function updateOrdenProcesada(id: string) {
   await requireAdmin();
   await models.Orden.update({ id, estado: "procesado", actualizadoEn: nowIso() }, userPool);
+}
+
+export async function createFormularioSumate(payload: {
+  nombre: string;
+  email: string;
+  telefono?: string | null;
+  area_interes: string;
+  disponibilidad: string;
+  mensaje: string;
+}) {
+  const result = await models.FormularioSumate.create({
+    nombre: payload.nombre,
+    email: payload.email,
+    telefono: payload.telefono || null,
+    areaInteres: payload.area_interes,
+    disponibilidad: payload.disponibilidad,
+    mensaje: payload.mensaje,
+    estado: "nuevo",
+    creadoEn: nowIso(),
+    actualizadoEn: nowIso(),
+  }, { authMode: "apiKey" });
+  return mapFormularioSumate(assertDataResult(result));
+}
+
+export async function listFormulariosSumate(): Promise<FormularioSumate[]> {
+  await requireAdmin();
+  const result = await models.FormularioSumate.list(userPool);
+  const rows: any[] = result.data ?? [];
+  return rows
+    .map(mapFormularioSumate)
+    .sort((a: FormularioSumate, b: FormularioSumate) => b.creado_en.localeCompare(a.creado_en));
+}
+
+export async function updateFormularioSumateEstado(id: string, estado: FormularioSumateEstado) {
+  await requireAdmin();
+  const result = await models.FormularioSumate.update({
+    id,
+    estado,
+    actualizadoEn: nowIso(),
+  }, userPool);
+  return mapFormularioSumate(assertDataResult(result));
 }
 
 export async function createConfiguracion(payload: any) {

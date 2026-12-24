@@ -95,3 +95,18 @@ export interface Configuracion {
   texto_home: string | null;
   actualizado_en: string;
 }
+
+export type FormularioSumateEstado = "nuevo" | "en_revision" | "contactado" | "cerrado";
+
+export interface FormularioSumate {
+  id: string;
+  nombre: string;
+  email: string;
+  telefono: string | null;
+  area_interes: string;
+  disponibilidad: string;
+  mensaje: string;
+  estado: FormularioSumateEstado;
+  creado_en: string;
+  actualizado_en: string;
+}

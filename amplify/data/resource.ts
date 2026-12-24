@@ -110,6 +110,23 @@ const schema = a.schema({
       allow.groups(["ADMINS"]),
     ]),
 
+  FormularioSumate: a
+    .model({
+      nombre: a.string().required(),
+      email: a.string().required(),
+      telefono: a.string(),
+      areaInteres: a.string().required(),
+      disponibilidad: a.string().required(),
+      mensaje: a.string().required(),
+      estado: a.enum(["nuevo", "en_revision", "contactado", "cerrado"]),
+      creadoEn: a.datetime(),
+      actualizadoEn: a.datetime(),
+    })
+    .authorization((allow) => [
+      allow.publicApiKey().to(["create"]),
+      allow.groups(["ADMINS"]),
+    ]),
+
   StockReservation: a.customType({
     productId: a.id().required(),
     stock: a.integer().required(),

@@ -10,6 +10,7 @@ import {
   ShoppingBag,
   Package,
   Settings, Heart,
+  ClipboardList,
   LogOut,
   Menu,
   X,
@@ -22,6 +23,7 @@ const navItems = [
   { href: "/admin/productos", label: "Productos", icon: ShoppingBag },
   { href: "/admin/pedidos", label: "Pedidos", icon: Package },
   { href: "/admin/donaciones", label: "Donaciones", icon: Heart },
+  { href: "/admin/formularios", label: "Formularios", icon: ClipboardList },
   { href: "/admin/configuracion", label: "Configuración", icon: Settings },
 ];
 

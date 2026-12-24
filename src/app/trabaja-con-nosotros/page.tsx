@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Bullhorn, HandHeart, Leaf, Microscope } from "reicon-react";
 import AnimatedSection from "@/components/AnimatedSection";
 import { getPublicConfiguration } from "@/lib/configuracion";
+import SumateForm from "./SumateForm";
 
 export const metadata: Metadata = {
   title: "Trabajá con Nosotros",
@@ -50,7 +51,7 @@ export default async function TrabajaConNosotrosPage() {
         <div className="section-container !py-16 sm:!py-24">
           <AnimatedSection>
             <div className="grid gap-9 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,0.8fr)] lg:items-end">
-              <div><span className="section-label !text-[var(--dorado-suave)]">Participar</span><h1 className="!text-white">Hay un lugar para vos en el cambio.</h1></div>
+              <div><span className="section-label !text-[var(--dorado-suave)]">Participar</span><h1 className="!text-white">Hay un lugar para vos en el cambio.</h1><a href="#sumate-formulario" className="action-primary mt-7 inline-flex">Quiero sumarme <span aria-hidden="true">↘</span></a></div>
               <p className="border-t border-white/25 pt-6 text-lg leading-relaxed text-white/72">Hay lugar para el tiempo, las ideas, el conocimiento profesional y las alianzas que ayuden a cuidar Corrientes.</p>
             </div>
           </AnimatedSection>
@@ -73,6 +74,22 @@ export default async function TrabajaConNosotrosPage() {
               </AnimatedSection>;
             })}
           </div>
+        </div>
+      </section>
+
+      <section id="sumate-formulario" className="bg-[var(--verde-palido)]">
+        <div className="section-container !py-16 sm:!py-20">
+          <AnimatedSection>
+            <div className="grid gap-8 lg:grid-cols-[minmax(15rem,0.65fr)_minmax(0,1.35fr)] lg:items-start">
+              <div>
+                <span className="section-label">Formulario de participación</span>
+                <h2>Contanos cómo te gustaría ser parte.</h2>
+                <p className="mt-4 leading-relaxed text-[var(--gris-calido)]">Podés aportar tiempo, conocimiento, ideas o una alianza. No hay una única forma de participar: encontramos el espacio que tenga sentido para vos y para el territorio.</p>
+                <div className="mt-6 border-l-2 border-[var(--dorado)] pl-4 text-sm leading-relaxed text-[var(--gris-calido)]">Tu propuesta llega directamente al equipo de la fundación para que podamos responderte.</div>
+              </div>
+              <SumateForm />
+            </div>
+          </AnimatedSection>
         </div>
       </section>
 
