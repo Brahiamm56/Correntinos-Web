@@ -5,7 +5,7 @@ frontend:
     preBuild:
       commands:
         - corepack enable
-        - pnpm install --frozen-lockfile
+        - pnpm install --frozen-lockfile --shamefully-hoist
     build:
       commands:
         - npx @aws-amplifygen3/adapter-nextjs

@@ -1,7 +1,7 @@
 {
   "name": "correntinos-web",
   "deploy": {
-    "install": "pnpm install --frozen-lockfile",
+    "install": "pnpm install --frozen-lockfile --shamefully-hoist",
     "build": "npx @aws-amplifygen3/adapter-nextjs",
     "output_directory": ".amplify"
   },
