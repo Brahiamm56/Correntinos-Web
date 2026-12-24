@@ -15,7 +15,7 @@
   --border: #143f3226;
   --border-strong: #143f3247;
   --section-padding-x: clamp(1.25rem, 4.5vw, 4rem);
-  --section-padding-y: clamp(3rem, 6vw, 5.5rem);
+  --section-padding-y: clamp(2.75rem, 5vw, 4.75rem);
   --container-max: 1280px;
   --radius-small: 0.65rem;
   background: var(--papel);
@@ -83,7 +83,6 @@
 .public-site .hero-content { padding-block: clamp(4rem, 9vw, 8rem); }
 .public-site .hero-scene h1 { font-size: clamp(3.1rem, 6.4vw, 5.65rem); max-width: 12ch; line-height: 1.01; }
 .public-site .hero-eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; border: 1px solid #ffffff40; border-radius: 999px; padding: 0.4rem 0.8rem; margin-bottom: 1.5rem; color: #fff; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; }
-.public-site .hero-eyebrow::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--dorado); }
 .public-site .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: 2rem; }
 .public-site .hero-actions .action-link { color: white; align-self: center; }
 .public-site .hero-secondary-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding: 0.8rem 1.3rem; border: 1px solid #ffffff48; border-radius: 999px; background: #071f1759; backdrop-filter: blur(8px); color: #fff; font-size: 0.95rem; font-weight: 600; transition: background-color 200ms ease, border-color 200ms ease; }
@@ -108,11 +107,17 @@
 .public-site .page-hero h1 { max-width: 17ch; }
 .public-site .page-hero :where(p.text-lg) { font-size: 1.05rem; }
 .public-site .page-hero :where(.grid) { gap: 1.75rem; }
+.public-site .page-hero > :first-child { z-index: 0; }
+.public-site .page-hero > .section-container { position: relative; z-index: 10; }
 .public-site .photo-shade { background: linear-gradient(90deg, #071f17e8, #071f17b8 55%, #071f1770); }
+.public-site .mision-shade { background: linear-gradient(180deg, #071f1759 0%, #071f1733 38%, #071f17cf 100%), linear-gradient(90deg, #071f17c4 0%, #071f1775 50%, #071f17a3 100%); }
 .public-site .news-card-image { border-radius: 0.85rem; background: var(--verde-palido); }
 .public-site .news-search { background: #ffffff12; border: 1px solid #ffffff5c; border-radius: 0.8rem; padding: 1.2rem; }
 .public-site .news-search input { font-size: 1rem; }
 .public-site .news-featured-title { font-size: clamp(1.8rem, 3vw, 2.8rem) !important; }
+.public-site .territory-photo-card { isolation: isolate; box-shadow: 0 1rem 2.5rem #143f3212; }
+.public-site .territory-photo-card > img { position: absolute; inset: 0; }
+.public-site .territory-photo-card:focus-visible { outline-offset: 4px; }
 .public-site .catalog-heading { display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 1.75rem; }
 .public-site .catalog-heading h1 { font-size: clamp(2.4rem, 4vw, 3.7rem); }
 .public-site .filter-chip { flex-shrink: 0; min-height: 2.75rem; padding: 0.55rem 1rem; border: 1px solid var(--border); border-radius: 999px; background: white; color: var(--gris-medio); font-size: 0.9rem; font-weight: 600; white-space: nowrap; }
@@ -202,6 +207,11 @@
 @media (min-width: 1024px) {
   .public-site .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+@media (min-width: 640px) {
+  .public-site section:not(.hero-scene):not(.page-hero) .section-container[class*="!py-"] {
+    padding-block: clamp(3rem, 5vw, 4.75rem) !important;
+  }
+}
 @media (max-width: 639px) {
   .public-site { --section-padding-x: 1.25rem; }
   .public-site .header-inner { gap: 0.4rem; padding-inline: 1rem; }
@@ -212,6 +222,9 @@
   .public-site .hero-scene { min-height: clamp(32rem, 84svh, 40rem); }
   .public-site .hero-content { padding-block: 2.75rem 2.5rem; }
   .public-site .hero-scene h1 { font-size: clamp(2.45rem, 10.5vw, 3.45rem); }
+  .public-site section:not(.hero-scene):not(.page-hero) .section-container[class*="!py-"] {
+    padding-block: clamp(2.65rem, 10vw, 3.5rem) !important;
+  }
   .public-site .hero-actions { flex-direction: column; align-items: stretch; gap: 0.75rem; margin-top: 1.5rem; }
   .public-site .hero-actions .action-primary, .public-site .hero-actions .hero-secondary-btn { width: 100%; justify-content: center; }
   .public-site .trust-bridge { margin-block: 0; }

@@ -104,6 +104,30 @@ const communityVoices = [
   },
 ];
 
+const territoryMoments = [
+  {
+    label: "Educación ambiental",
+    title: "Aprender para cuidar",
+    image: "/Concientizacion/concientizacion.jpg",
+    alt: "Taller de educación ambiental en Corrientes",
+    href: "#areas-de-impacto",
+  },
+  {
+    label: "Participación ciudadana",
+    title: "Hacerlo en comunidad",
+    image: "/participacion-ciudadana/Participacion-ciudadana.jpg",
+    alt: "Personas participando en una jornada ambiental",
+    href: "#voces",
+  },
+  {
+    label: "Acción climática",
+    title: "Cuidar el territorio",
+    image: "/quienes-somos/accion-local-crisis-global.jpg",
+    alt: "Acción local de la fundación frente a la crisis climática",
+    href: "#territorio",
+  },
+];
+
 const participationWays = [
   {
     Icon: Heart,
@@ -185,32 +209,73 @@ export default async function HomePage() {
       <HeroScene intro={configuration.homeIntro} />
 
       <section id="mision" className="relative isolate overflow-hidden dark-section">
-        <div className="absolute inset-0 -z-10">
+        <div className="absolute inset-0 z-0">
           <Image
             src="/nuestra-razon-de-ser/Nuestra-razon-de-ser.jpg"
             alt="Nuestra razón de ser - Correntinos contra el cambio climático"
             fill
             sizes="100vw"
-            quality={90}
-            className="object-cover object-center"
+            quality={88}
+            loading="eager"
+            className="object-cover object-[50%_44%]"
           />
-          <div className="photo-shade absolute inset-0" />
+          <div className="mision-shade absolute inset-0 z-[1]" />
         </div>
-        <div className="section-container !py-16 sm:!py-24">
+        <div className="section-container relative z-10 !py-14 sm:!py-20">
           <AnimatedSection>
-            <div className="grid gap-9 lg:grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.7fr)] lg:items-end">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.75fr)] lg:items-end lg:gap-12">
               <div>
                 <span className="section-label !text-[var(--dorado-suave)]">Nuestra razón de ser</span>
                 <h2 className="section-title max-w-4xl !text-white">
                   El cambio empieza en nuestro territorio.
                 </h2>
               </div>
-              <p className="border-t border-white/25 pt-6 text-lg leading-relaxed text-white/72">
+              <p className="border-t border-white/35 pt-6 text-lg leading-relaxed text-white/90">
                 Cuidamos humedales, biodiversidad y comunidades a través de una acción sostenida,
                 cercana y colectiva.
               </p>
             </div>
           </AnimatedSection>
+        </div>
+      </section>
+
+      <section className="border-b border-[var(--border)] bg-[var(--papel)]">
+        <div className="section-container !py-12 sm:!py-14">
+          <AnimatedSection>
+            <div className="grid gap-5 border-b border-[var(--border-strong)] pb-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-end">
+              <div>
+                <span className="section-label">
+                  <MapPoint size={15} /> Corrientes en acción
+                </span>
+                <h2 className="section-title">Del aula al territorio.</h2>
+              </div>
+              <p className="max-w-2xl text-base leading-relaxed text-[var(--gris-calido)] sm:text-lg">
+                La fundación conecta educación, participación e incidencia para que el cuidado del ambiente se convierta en decisiones y acciones concretas.
+              </p>
+            </div>
+          </AnimatedSection>
+
+          <div className="mt-7 grid gap-3 sm:grid-cols-3">
+            {territoryMoments.map((moment, index) => (
+              <AnimatedSection key={moment.title} delay={index * 70}>
+                <Link href={moment.href} className="territory-photo-card group relative block aspect-[4/3] overflow-hidden rounded-2xl">
+                  <Image
+                    src={moment.image}
+                    alt={moment.alt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, 33vw"
+                    quality={80}
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <span className="absolute inset-0 bg-gradient-to-t from-[#071f17e8] via-[#071f1740] to-transparent" />
+                  <span className="absolute inset-x-4 bottom-4 text-white">
+                    <span className="block text-xs font-bold uppercase tracking-[0.1em] text-[var(--dorado-suave)]">{moment.label}</span>
+                    <span className="mt-1 block font-display text-2xl leading-tight">{moment.title}</span>
+                  </span>
+                </Link>
+              </AnimatedSection>
+            ))}
+          </div>
         </div>
       </section>
 

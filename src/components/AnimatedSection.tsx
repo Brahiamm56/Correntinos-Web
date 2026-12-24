@@ -19,17 +19,23 @@ export default function AnimatedSection({ children, className = "", delay = 0, d
     if (!element) return;
 
     const context = gsap.context(() => {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (reducedMotion) {
+        gsap.set(element, { clearProps: "all", opacity: 1 });
+        return;
+      }
+
       gsap.fromTo(
         element,
-        { y: distance, scale: 0.985, filter: "blur(7px)", willChange: "transform, filter" },
+        { y: distance, opacity: 0, willChange: "transform, opacity" },
         {
           y: 0,
-          scale: 1,
-          filter: "blur(0px)",
+          opacity: 1,
           duration: 0.78,
           delay: delay / 1000,
           ease: "power3.out",
-          clearProps: "willChange",
+          clearProps: "willChange,opacity,transform",
           scrollTrigger: {
             trigger: element,
             start: "top 88%",

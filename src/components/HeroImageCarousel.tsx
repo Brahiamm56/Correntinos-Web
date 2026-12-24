@@ -44,7 +44,10 @@ export default function HeroImageCarousel({
 
   useEffect(() => {
     if (images.length <= 1) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
       setSlide((currentIndex + 1) % images.length);
     }, HOLD_MS);
     return () => window.clearInterval(timer);
@@ -102,8 +105,9 @@ export default function HeroImageCarousel({
           src={image.src}
           alt={image.alt}
           fill
-          priority={index === 0}
-          quality={90}
+          preload={index === 0}
+          loading={index === 0 ? undefined : "lazy"}
+          quality={82}
           sizes={sizes}
           aria-hidden={index !== currentIndex}
           className="hero-image-layer object-cover"

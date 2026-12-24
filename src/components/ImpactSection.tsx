@@ -43,17 +43,18 @@ export default function ImpactSection() {
     registerGsap();
     const ctx = gsap.context(() => {
       const media = gsap.matchMedia();
-      media.add("(min-width: 768px)", () => {
+      media.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         const cards = cardsRef.current?.querySelectorAll<HTMLElement>("[data-impact-card]");
         cards?.forEach((card) => {
           const photo = card.querySelector<HTMLElement>("[data-impact-photo]");
           if (photo) {
             gsap.fromTo(
               photo,
-              { yPercent: -5 },
+              { yPercent: -5, willChange: "transform" },
               {
                 yPercent: 5,
                 ease: "none",
+                clearProps: "willChange",
                 scrollTrigger: {
                   trigger: card,
                   start: "top bottom",
