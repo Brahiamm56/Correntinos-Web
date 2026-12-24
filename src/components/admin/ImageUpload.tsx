@@ -50,7 +50,7 @@ export default function ImageUpload({
         const data = await res.json();
 
         if (!res.ok) {
-          setError(data.error || "Error al subir la imagen a Cloudinary");
+          setError(data.error || "Error al subir la imagen a Amplify Storage");
           return;
         }
 
@@ -129,7 +129,7 @@ export default function ImageUpload({
         {uploading ? (
           <div className="flex flex-col items-center gap-2">
             <Loader2 className="w-8 h-8 text-[var(--verde-hoja)] animate-spin" />
-            <span className="text-sm text-gray-500">Subiendo imagen a Cloudinary...</span>
+            <span className="text-sm text-gray-500">Subiendo imagen a Amplify Storage...</span>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2 p-4 text-center">

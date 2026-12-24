@@ -1,8 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
-import cloudinary from "@/lib/cloudinary";
+import { cookies } from "next/headers";
+import { uploadData } from "aws-amplify/storage/server";
+import { getServerIdentity, runWithAmplifyServerContext } from "@/lib/amplify-server";
+
+export const runtime = "nodejs";
+
+function safeFileName(name: string) {
+  const normalized = name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  return normalized.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || "imagen";
+}
 
 export async function POST(request: NextRequest) {
   try {
+    const identity = await getServerIdentity();
+    if (!identity?.isAdmin) {
+      return NextResponse.json({ error: "Solo los administradores pueden subir imágenes" }, { status: 403 });
+    }
+
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
 
@@ -22,19 +36,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Convert file to base64
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-    const base64 = `data:${file.type};base64,${buffer.toString("base64")}`;
-
-    const result = await cloudinary.uploader.upload(base64, {
-      folder: "correntinos",
-      resource_type: "image",
+    const path = `public/correntinos/${crypto.randomUUID()}-${safeFileName(file.name)}`;
+    const result = await runWithAmplifyServerContext({
+      nextServerContext: { cookies },
+      operation: (contextSpec) =>
+        uploadData(contextSpec, {
+          path,
+          data: file,
+          options: {
+            contentType: file.type,
+            cacheControl: "max-age=31536000,public",
+          },
+        }).result,
     });
 
-    return NextResponse.json({ url: result.secure_url });
+    return NextResponse.json({
+      url: `/api/media?key=${encodeURIComponent(result.path)}`,
+    });
   } catch (error) {
-    console.error("Error uploading to Cloudinary:", error);
-    return NextResponse.json({ error: "Error al subir la imagen" }, { status: 500 });
+    console.error("Error uploading to Amplify Storage:", error);
+    return NextResponse.json({ error: "Error al subir la imagen a Amplify Storage" }, { status: 500 });
   }
 }
