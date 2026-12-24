@@ -1,8 +1,8 @@
 import { Amplify } from "aws-amplify";
 import { generateClient } from "aws-amplify/data";
 import { getAmplifyDataClientConfig } from "@aws-amplify/backend/function/runtime";
-import { env } from "$amplify/env/order-access";
-import type { Schema } from "../../data/resource";
+import { env } from "../../../.amplify/generated/env/order-access.js";
+import type { Schema } from "../../data/resource.js";
 
 const { resourceConfig, libraryOptions } = await getAmplifyDataClientConfig(env);
 Amplify.configure(resourceConfig, libraryOptions);

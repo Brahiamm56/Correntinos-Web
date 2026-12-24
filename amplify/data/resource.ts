@@ -1,5 +1,5 @@
 import { a, defineData, type ClientSchema } from "@aws-amplify/backend";
-import { orderAccess } from "../functions/order-access/resource";
+import { orderAccess } from "../functions/order-access/resource.js";
 
 const schema = a.schema({
   Perfil: a
