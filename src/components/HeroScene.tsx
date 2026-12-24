@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowRight, Heart, Leaf } from "reicon-react";
+import { ArrowDown, ArrowRight, Heart } from "reicon-react";
 import HeroImageCarousel, { type HeroImage } from "@/components/HeroImageCarousel";
 import { gsap, ScrollTrigger, registerGsap } from "@/lib/gsap";
 
@@ -121,9 +121,6 @@ export default function HeroScene({ intro }: { intro?: string }) {
 
       <div ref={contentRef} className="hero-content section-container relative z-10 w-full">
         <div className="max-w-3xl">
-          <span data-hero-reveal className="hero-eyebrow">
-            <Leaf size={15} aria-hidden /> Fundación socioambiental · Corrientes y NEA
-          </span>
           <h1 data-hero-reveal className="!text-white">
             El futuro se cuida en <span className="text-[var(--dorado-suave)]">comunidad.</span>
           </h1>
