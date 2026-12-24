@@ -6,6 +6,7 @@ frontend:
       commands:
         - corepack enable
         - npm install
+        - npx ampx generate outputs --app-id "$AWS_APP_ID" --branch "$AWS_BRANCH" --format json --out-dir .
     build:
       commands:
         - npx @aws-amplifygen3/adapter-nextjs
