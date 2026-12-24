@@ -11,6 +11,8 @@ import { useAuthStore } from "@/store/auth";
 function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [requiresNewPassword, setRequiresNewPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -24,10 +26,10 @@ function LoginForm() {
     setError("");
 
     try {
-      const { data, error: signInError } = await authClient.signIn.email({
-        email,
-        password,
-      });
+      const result = requiresNewPassword
+        ? await authClient.completeNewPassword(newPassword)
+        : await authClient.signIn.email({ email, password });
+      const { data, error: signInError } = result;
 
       if (signInError) {
         setError(
@@ -35,6 +37,12 @@ function LoginForm() {
             ? "Email o contraseña incorrectos"
             : signInError.message || "Error al iniciar sesión"
         );
+        setLoading(false);
+        return;
+      }
+
+      if (data?.nextStep?.signInStep === "CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED") {
+        setRequiresNewPassword(true);
         setLoading(false);
         return;
       }
@@ -71,7 +79,7 @@ function LoginForm() {
           </div>
 
           <form onSubmit={handleEmailLogin} className="space-y-4">
-            <div>
+            {!requiresNewPassword && <><div>
               <label htmlFor="email" className="block text-sm font-semibold mb-1.5 text-[var(--gris-medio)]">
                 Email
               </label>
@@ -98,7 +106,25 @@ function LoginForm() {
                 className="field text-sm"
                 placeholder="••••••••"
               />
-            </div>
+            </div></>}
+            {requiresNewPassword && <div>
+              <p className="mb-3 text-sm text-[var(--gris-calido)]">
+                Es tu primer ingreso. Elegí una contraseña permanente para continuar.
+              </p>
+              <label htmlFor="new-password" className="block text-sm font-semibold mb-1.5 text-[var(--gris-medio)]">
+                Nueva contraseña
+              </label>
+              <PasswordField
+                id="new-password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="field text-sm"
+                placeholder="Elegí una contraseña segura"
+              />
+            </div>}
 
             {error && (
               <p role="alert" className="border-l-2 border-red-600 py-2 pl-3 text-sm text-red-700">{error}</p>
@@ -109,7 +135,7 @@ function LoginForm() {
               disabled={loading}
               className="btn-primary w-full justify-center disabled:opacity-50"
             >
-              {loading ? "Ingresando..." : "Iniciar sesión"}
+              {loading ? "Ingresando..." : requiresNewPassword ? "Guardar contraseña e ingresar" : "Iniciar sesión"}
             </button>
           </form>
 

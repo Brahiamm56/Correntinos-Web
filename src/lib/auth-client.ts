@@ -2,6 +2,7 @@
 
 import {
   confirmSignUp,
+  confirmSignIn,
   fetchAuthSession,
   fetchUserAttributes,
   getCurrentUser,
@@ -56,6 +57,17 @@ export const authClient = {
         return { data: null, error: { message: error instanceof Error ? error.message : "Error al iniciar sesión" } };
       }
     },
+  },
+  completeNewPassword: async (newPassword: string) => {
+    try {
+      const result = await confirmSignIn({ challengeResponse: newPassword });
+      return {
+        data: { user: result.isSignedIn ? await buildUser() : null, nextStep: result.nextStep },
+        error: null,
+      };
+    } catch (error) {
+      return { data: null, error: { message: error instanceof Error ? error.message : "No se pudo actualizar la contraseña" } };
+    }
   },
   signUp: {
     email: async ({ name, email, password }: { name: string; email: string; password: string }) => {
