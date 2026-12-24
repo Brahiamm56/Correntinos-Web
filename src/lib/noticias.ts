@@ -1,6 +1,4 @@
-import { db } from "@/db";
-import { noticias } from "@/db/schema";
-import { eq, and, ne, desc } from "drizzle-orm";
+import { listNoticias as listAmplifyNoticias, getNoticia as getAmplifyNoticia } from "@/lib/amplify-data";
 import type { Noticia } from "@/types/database";
 
 export type PublicNoticiaPreview = Pick<
@@ -13,40 +11,18 @@ interface GetPublishedNoticiasOptions {
   excludeId?: string;
 }
 
-export async function getPublishedNoticias(
-  options: GetPublishedNoticiasOptions = {}
-) {
+export async function getPublishedNoticias(options: GetPublishedNoticiasOptions = {}) {
   try {
-    const conditions = [eq(noticias.publicada, true)];
-
-    if (options.excludeId) {
-      conditions.push(ne(noticias.id, options.excludeId));
-    }
-
-    const query = db
-      .select({
-        id: noticias.id,
-        titulo: noticias.titulo,
-        contenido: noticias.contenido,
-        imagen_url: noticias.imagen_url,
-        fecha_publicacion: noticias.fecha_publicacion,
-      })
-      .from(noticias)
-      .where(and(...conditions))
-      .orderBy(desc(noticias.fecha_publicacion));
-
-    if (typeof options.limit === "number") {
-      const res = await query.limit(options.limit);
-      return res.map((r) => ({
-        ...r,
-        fecha_publicacion: r.fecha_publicacion ? r.fecha_publicacion.toISOString() : null,
-      })) as PublicNoticiaPreview[];
-    }
-
-    const res = await query;
-    return res.map((r) => ({
-      ...r,
-      fecha_publicacion: r.fecha_publicacion ? r.fecha_publicacion.toISOString() : null,
+    return (await listAmplifyNoticias({
+      publishedOnly: true,
+      limit: options.limit,
+      excludeId: options.excludeId,
+    })).map(({ id, titulo, contenido, imagen_url, fecha_publicacion }) => ({
+      id,
+      titulo,
+      contenido,
+      imagen_url,
+      fecha_publicacion,
     })) as PublicNoticiaPreview[];
   } catch (error) {
     console.error("Error cargando noticias publicadas:", error);
@@ -56,23 +32,7 @@ export async function getPublishedNoticias(
 
 export async function getPublishedNoticia(id: string) {
   try {
-    const result = await db
-      .select()
-      .from(noticias)
-      .where(and(eq(noticias.id, id), eq(noticias.publicada, true)))
-      .limit(1);
-
-    if (!result || result.length === 0) {
-      return null;
-    }
-
-    const n = result[0];
-    return {
-      ...n,
-      fecha_creacion: n.fecha_creacion ? n.fecha_creacion.toISOString() : new Date().toISOString(),
-      fecha_publicacion: n.fecha_publicacion ? n.fecha_publicacion.toISOString() : null,
-      actualizado_en: n.actualizado_en ? n.actualizado_en.toISOString() : new Date().toISOString(),
-    } as Noticia;
+    return await getAmplifyNoticia(id, true);
   } catch (error) {
     console.error("Error cargando noticia pública:", error);
     return null;
@@ -81,10 +41,5 @@ export async function getPublishedNoticia(id: string) {
 
 export function getNoticiaExcerpt(html: string, maxLength = 160) {
   const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-
-  if (text.length <= maxLength) {
-    return text;
-  }
-
-  return `${text.slice(0, maxLength).trimEnd()}...`;
+  return text.length <= maxLength ? text : `${text.slice(0, maxLength).trimEnd()}...`;
 }

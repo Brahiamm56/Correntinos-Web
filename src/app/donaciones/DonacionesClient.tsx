@@ -1,10 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import { ArrowRight, Envelope, Leaf, Phone, ShieldCheck } from "reicon-react";
-
-const amounts = ["1.000", "5.000", "10.000", "25.000"];
+import type { ProgramaDonacion } from "@/types/database";
 
 const destinations = [
   {
@@ -21,15 +19,23 @@ const destinations = [
   },
 ];
 
-export default function DonacionesClient({ email, phone, whatsapp }: { email: string; phone: string; whatsapp: string }) {
-  const [selected, setSelected] = useState("5.000");
-  const [custom, setCustom] = useState("");
-  const finalAmount = selected === "Otro" ? custom.trim() : selected;
-  const message = finalAmount
-    ? `Hola, quiero coordinar un aporte de $${finalAmount} para la fundación.`
-    : "Hola, quiero coordinar un aporte para la fundación.";
+interface DonacionesClientProps {
+  programas: ProgramaDonacion[];
+  email: string;
+  phone: string;
+  whatsapp: string;
+}
+
+export default function DonacionesClient({
+  programas,
+  email,
+  phone,
+  whatsapp,
+}: DonacionesClientProps) {
   const phoneHref = phone.replace(/[^+\d]/g, "");
-  const whatsappHref = `https://wa.me/${whatsapp.replace(/[^\d]/g, "")}?text=${encodeURIComponent(message)}`;
+  const whatsappHref = `https://wa.me/${whatsapp.replace(/[^\d]/g, "")}?text=${encodeURIComponent(
+    "Hola, quiero consultar cómo colaborar con la fundación."
+  )}`;
 
   return (
     <div className="min-h-screen bg-[var(--papel)] pt-[4.75rem]">
@@ -52,78 +58,99 @@ export default function DonacionesClient({ email, phone, whatsapp }: { email: st
               <p className="section-label !text-[var(--dorado-suave)]">Donaciones</p>
               <h1 className="!text-white">Tu aporte se convierte en acción.</h1>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
-                Elegí un monto y coordiná tu aporte directamente con el equipo.
+                Elegí el programa al que querés apoyar y realizá tu donación de forma directa a través de Mercado Pago.
               </p>
             </div>
             <p className="hidden border-t border-white/20 pt-5 text-sm leading-relaxed text-white/70 lg:block">
-              Abajo te contamos qué sostiene cada donación y cómo se acompaña el trabajo en territorio.
+              Cada programa refleja una línea de trabajo activa en territorio, educación ambiental e incidencia climática.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="donation-panel section-container !py-12 sm:!py-16" aria-label="Coordiná tu donación">
-        <h2 className="!text-3xl">Cada aporte cuenta.</h2>
-        <p className="mt-3 mb-7 text-[var(--gris-calido)]">Elegí un monto en pesos argentinos. Al continuar, se abrirá WhatsApp para coordinarlo con nosotros.</p>
-        <fieldset>
-          <legend className="mb-3 text-sm font-semibold">Elegí un monto de referencia</legend>
-          <div className="amount-grid">
-            {amounts.map((amount) => {
-              const active = selected === amount;
-              return (
-                <label key={amount} className="amount-option">
-                  <input
-                  type="radio"
-                  name="donation-amount"
-                  value={amount}
-                  aria-label={`Aportar $${amount}`}
-                  checked={active}
-                  onChange={() => {
-                    setSelected(amount);
-                    setCustom("");
-                  }}
-                  />
-                  <span>{active ? "✓ Seleccionado" : "Aporte"}<strong>${amount}</strong></span>
-                </label>
-              );
-            })}
+      <section className="section-container !py-12 sm:!py-16" aria-label="Programas de donación">
+        <div className="mb-8 flex flex-col gap-3 border-b border-[var(--border)] pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="section-label">Programas activos</p>
+            <h2 className="!text-3xl sm:!text-4xl">Elegí dónde sumar tu aporte.</h2>
           </div>
-        </fieldset>
-
-        <div className="mt-8 grid gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <label className="block max-w-xl text-sm font-bold text-[var(--verde-profundo)]">
-            Otro monto
-            <span className="relative mt-2 block">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--gris-calido)]">$</span>
-              <input
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9.]*"
-                autoComplete="off"
-                placeholder="Ingresá un monto"
-                value={custom}
-                onChange={(event) => {
-                  setCustom(event.target.value.replace(/[^0-9.]/g, ""));
-                  setSelected("Otro");
-                }}
-                className="field"
-                style={{ paddingLeft: "2.5rem" }}
-              />
-            </span>
-          </label>
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="action-primary w-full sm:w-fit"
-          >
-            Donar ahora <ArrowRight size={18} />
-          </a>
+          <p className="max-w-md text-sm text-[var(--gris-calido)]">
+            Al seleccionar un programa serás redirigido directamente al enlace oficial de Mercado Pago.
+          </p>
         </div>
 
-        <p className="mt-5 text-sm leading-relaxed text-[var(--gris-calido)]">
-          Este sitio todavía no procesa pagos en línea. Ningún monto se debita desde esta pantalla.
-        </p>
+        {programas.length === 0 ? (
+          <div className="border border-[var(--border)] bg-white p-8 sm:p-12">
+            <h3 className="text-xl font-bold text-[var(--verde-profundo)]">
+              Próximamente nuevos programas de donación
+            </h3>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--gris-calido)]">
+              En este momento no hay campañas publicadas, pero podés escribirnos directamente para coordinar tu aporte o alianza.
+            </p>
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="action-primary mt-6 w-full sm:w-fit"
+            >
+              Consultar por WhatsApp <ArrowRight size={18} />
+            </a>
+          </div>
+        ) : (
+          <div
+            className={`grid gap-8 ${
+              programas.length === 1
+                ? "max-w-2xl"
+                : programas.length === 2
+                  ? "md:grid-cols-2"
+                  : "md:grid-cols-2 lg:grid-cols-3"
+            }`}
+          >
+            {programas.map((programa) => (
+              <article
+                key={programa.id}
+                className="flex flex-col overflow-hidden border border-[var(--border)] bg-white transition-shadow duration-300 hover:shadow-md"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--crema)]">
+                  {programa.imagen_url ? (
+                    <Image
+                      src={programa.imagen_url}
+                      alt={programa.titulo}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-[var(--verde-profundo)]/10 text-[var(--verde-hoja)]">
+                      <Leaf size={36} />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="text-xl font-bold leading-snug text-[var(--verde-profundo)]">
+                    {programa.titulo}
+                  </h3>
+                  {programa.descripcion && (
+                    <p className="mt-3 flex-1 text-sm leading-relaxed text-[var(--gris-calido)]">
+                      {programa.descripcion}
+                    </p>
+                  )}
+                  <div className={programa.descripcion ? "mt-6" : "mt-auto pt-6"}>
+                    <a
+                      href={programa.link_mercadopago}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="action-primary w-full justify-center"
+                    >
+                      Donar con Mercado Pago <ArrowRight size={18} />
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="dark-section">
@@ -133,7 +160,7 @@ export default function DonacionesClient({ email, phone, whatsapp }: { email: st
               <p className="section-label !text-[var(--dorado-suave)]">Destino del apoyo</p>
               <h2 className="!text-white">Recursos para sostener trabajo de largo plazo.</h2>
               <p className="mt-5 text-white/80">
-                Tu apoyo acompaña nuestros programas. Al coordinar tu aporte, te contamos cómo se va a utilizar y respondemos todas tus dudas.
+                Tu apoyo acompaña nuestros programas en territorio. Si tenés dudas sobre algún destino, podés escribirnos directamente.
               </p>
             </div>
             <div className="divide-y divide-white/20 border-y border-white/20">
@@ -152,9 +179,9 @@ export default function DonacionesClient({ email, phone, whatsapp }: { email: st
         <div className="section-container grid gap-10 !py-14 md:grid-cols-3">
           <div>
             <ShieldCheck size={25} className="text-[var(--verde-hoja)]" />
-            <h2 className="mt-5 !text-2xl">Antes de aportar</h2>
+            <h2 className="mt-5 !text-2xl">Pago seguro</h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--gris-calido)]">
-              Podés consultar el medio de pago, el destino previsto y cualquier duda directamente con el equipo.
+              Cada programa enlaza directamente al checkout oficial de Mercado Pago de la fundación.
             </p>
           </div>
           <div>

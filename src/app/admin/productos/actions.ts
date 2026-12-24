@@ -1,11 +1,19 @@
 "use server";
 
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
-import { db } from "@/db";
-import { productos, categorias, type ProductoVariante } from "@/db/schema";
-import { eq, desc, asc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import type { ProductoVariante } from "@/types/database";
+import {
+  createCategoria as createCategoriaData,
+  createProducto as createProductoData,
+  deleteCategoria as deleteCategoriaData,
+  deleteProducto as deleteProductoData,
+  getProducto as getProductoData,
+  listCategorias,
+  listProductos,
+  updateCategoria as updateCategoriaData,
+  updateProducto as updateProductoData,
+} from "@/lib/amplify-data";
+import { requireAdmin } from "@/lib/amplify-server";
 
 interface ProductoPayload {
   nombre: string;
@@ -23,28 +31,6 @@ interface CategoriaPayload {
   descripcion: string | null;
 }
 
-async function getAdminContext() {
-  const reqHeaders = await headers();
-  const session = await auth.api.getSession({ headers: reqHeaders });
-  if (!session?.user) {
-    throw new Error("Necesitás iniciar sesión");
-  }
-  const user = session.user as { role?: string };
-  if (user.role !== "admin") {
-    throw new Error("Necesitás permisos de administrador");
-  }
-  return { user };
-}
-
-export async function getCategorias() {
-  try {
-    const data = await db.select().from(categorias).orderBy(asc(categorias.nombre));
-    return { data, error: null };
-  } catch (error) {
-    return { data: [], error: error instanceof Error ? error.message : "Error inesperado" };
-  }
-}
-
 function revalidateStorePaths(productId?: string) {
   revalidatePath("/");
   revalidatePath("/tienda");
@@ -52,22 +38,22 @@ function revalidateStorePaths(productId?: string) {
   if (productId) revalidatePath(`/tienda/${productId}`);
 }
 
+export async function getCategorias() {
+  try {
+    await requireAdmin();
+    return { data: await listCategorias(), error: null };
+  } catch (error) {
+    return { data: [], error: error instanceof Error ? error.message : "Error inesperado" };
+  }
+}
+
 export async function createCategoria(payload: CategoriaPayload) {
   try {
-    await getAdminContext();
     const nombre = payload.nombre.trim();
     if (!nombre) return { error: "El nombre de la categoría es obligatorio" };
-
-    const [created] = await db
-      .insert(categorias)
-      .values({
-        nombre,
-        descripcion: payload.descripcion?.trim() || null,
-      })
-      .returning({ id: categorias.id, nombre: categorias.nombre, descripcion: categorias.descripcion });
-
+    const data = await createCategoriaData({ nombre, descripcion: payload.descripcion?.trim() || null });
     revalidateStorePaths();
-    return { data: created, error: null };
+    return { data, error: null };
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Error inesperado" };
   }
@@ -75,18 +61,9 @@ export async function createCategoria(payload: CategoriaPayload) {
 
 export async function updateCategoria(id: string, payload: CategoriaPayload) {
   try {
-    await getAdminContext();
     const nombre = payload.nombre.trim();
     if (!nombre) return { error: "El nombre de la categoría es obligatorio" };
-
-    await db
-      .update(categorias)
-      .set({
-        nombre,
-        descripcion: payload.descripcion?.trim() || null,
-      })
-      .where(eq(categorias.id, id));
-
+    await updateCategoriaData(id, { nombre, descripcion: payload.descripcion?.trim() || null });
     revalidateStorePaths();
     return { error: null };
   } catch (error) {
@@ -96,9 +73,7 @@ export async function updateCategoria(id: string, payload: CategoriaPayload) {
 
 export async function deleteCategoria(id: string) {
   try {
-    await getAdminContext();
-    await db.delete(categorias).where(eq(categorias.id, id));
-
+    await deleteCategoriaData(id);
     revalidateStorePaths();
     return { error: null };
   } catch (error) {
@@ -108,42 +83,7 @@ export async function deleteCategoria(id: string) {
 
 export async function getProductos() {
   try {
-    await getAdminContext();
-    const rows = await db
-      .select({
-        id: productos.id,
-        nombre: productos.nombre,
-        descripcion: productos.descripcion,
-        precio: productos.precio,
-        stock: productos.stock,
-        variantes: productos.variantes,
-        imagen_url: productos.imagen_url,
-        categoria_id: productos.categoria_id,
-        activo: productos.activo,
-        creado_en: productos.creado_en,
-        actualizado_en: productos.actualizado_en,
-        categoria: {
-          id: categorias.id,
-          nombre: categorias.nombre,
-          descripcion: categorias.descripcion,
-        },
-      })
-      .from(productos)
-      .leftJoin(categorias, eq(productos.categoria_id, categorias.id))
-      .orderBy(desc(productos.creado_en));
-
-    const formatted = rows.map((r) => ({
-      ...r,
-      precio: Number(r.precio),
-      stock: r.stock ?? 0,
-      variantes: r.variantes ?? [],
-      activo: r.activo ?? true,
-      creado_en: r.creado_en ? r.creado_en.toISOString() : new Date().toISOString(),
-      actualizado_en: r.actualizado_en ? r.actualizado_en.toISOString() : new Date().toISOString(),
-      categoria: r.categoria_id ? r.categoria : null,
-    }));
-
-    return { data: formatted, error: null };
+    return { data: await listProductos(), error: null };
   } catch (error) {
     return { data: [], error: error instanceof Error ? error.message : "Error inesperado" };
   }
@@ -151,23 +91,8 @@ export async function getProductos() {
 
 export async function getProducto(id: string) {
   try {
-    await getAdminContext();
-    const rows = await db.select().from(productos).where(eq(productos.id, id)).limit(1);
-    if (!rows[0]) return { data: null, error: "Producto no encontrado" };
-
-    const p = rows[0];
-    return {
-      data: {
-        ...p,
-        precio: Number(p.precio),
-        stock: p.stock ?? 0,
-        variantes: p.variantes ?? [],
-        activo: p.activo ?? true,
-        creado_en: p.creado_en ? p.creado_en.toISOString() : new Date().toISOString(),
-        actualizado_en: p.actualizado_en ? p.actualizado_en.toISOString() : new Date().toISOString(),
-      },
-      error: null,
-    };
+    const data = await getProductoData(id);
+    return { data, error: data ? null : "Producto no encontrado" };
   } catch (error) {
     return { data: null, error: error instanceof Error ? error.message : "Error inesperado" };
   }
@@ -175,18 +100,7 @@ export async function getProducto(id: string) {
 
 export async function createProducto(payload: ProductoPayload) {
   try {
-    await getAdminContext();
-    await db.insert(productos).values({
-      nombre: payload.nombre,
-      descripcion: payload.descripcion,
-      precio: payload.precio.toString(),
-      stock: payload.stock,
-      variantes: payload.variantes ?? [],
-      imagen_url: payload.imagen_url,
-      categoria_id: payload.categoria_id || null,
-      activo: payload.activo,
-    });
-
+    await createProductoData(payload);
     revalidateStorePaths();
     return { error: null };
   } catch (error) {
@@ -196,22 +110,7 @@ export async function createProducto(payload: ProductoPayload) {
 
 export async function updateProducto(id: string, payload: ProductoPayload) {
   try {
-    await getAdminContext();
-    await db
-      .update(productos)
-      .set({
-        nombre: payload.nombre,
-        descripcion: payload.descripcion,
-        precio: payload.precio.toString(),
-        stock: payload.stock,
-        variantes: payload.variantes ?? [],
-        imagen_url: payload.imagen_url,
-        categoria_id: payload.categoria_id || null,
-        activo: payload.activo,
-        actualizado_en: new Date(),
-      })
-      .where(eq(productos.id, id));
-
+    await updateProductoData(id, payload);
     revalidateStorePaths(id);
     return { error: null };
   } catch (error) {
@@ -221,9 +120,7 @@ export async function updateProducto(id: string, payload: ProductoPayload) {
 
 export async function deleteProducto(id: string) {
   try {
-    await getAdminContext();
-    await db.delete(productos).where(eq(productos.id, id));
-
+    await deleteProductoData(id);
     revalidateStorePaths();
     return { error: null };
   } catch (error) {
@@ -233,16 +130,10 @@ export async function deleteProducto(id: string) {
 
 export async function toggleProductoActivo(id: string, activo: boolean) {
   try {
-    await getAdminContext();
-    await db
-      .update(productos)
-      .set({
-        activo: !activo,
-        actualizado_en: new Date(),
-      })
-      .where(eq(productos.id, id));
-
-    revalidateStorePaths();
+    const product = await getProductoData(id);
+    if (!product) return { error: "Producto no encontrado" };
+    await updateProductoData(id, { ...product, imagen_url: product.imagen_url, categoria_id: product.categoria_id, activo: !activo });
+    revalidateStorePaths(id);
     return { error: null };
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Error inesperado" };

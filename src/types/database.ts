@@ -41,6 +41,18 @@ export interface Producto {
   actualizado_en: string;
 }
 
+export interface ProgramaDonacion {
+  id: string;
+  titulo: string;
+  descripcion: string | null;
+  imagen_url: string | null;
+  link_mercadopago: string;
+  activo: boolean;
+  orden: number;
+  creado_en: string;
+  actualizado_en: string;
+}
+
 export interface ProductoVariante {
   id: string;
   talle?: string;

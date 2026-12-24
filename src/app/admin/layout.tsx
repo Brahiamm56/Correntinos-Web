@@ -9,7 +9,7 @@ import {
   Newspaper,
   ShoppingBag,
   Package,
-  Settings,
+  Settings, Heart,
   LogOut,
   Menu,
   X,
@@ -21,6 +21,7 @@ const navItems = [
   { href: "/admin/noticias", label: "Noticias", icon: Newspaper },
   { href: "/admin/productos", label: "Productos", icon: ShoppingBag },
   { href: "/admin/pedidos", label: "Pedidos", icon: Package },
+  { href: "/admin/donaciones", label: "Donaciones", icon: Heart },
   { href: "/admin/configuracion", label: "Configuración", icon: Settings },
 ];
 

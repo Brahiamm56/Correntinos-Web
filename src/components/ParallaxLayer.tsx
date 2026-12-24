@@ -36,7 +36,7 @@ export default function ParallaxLayer({
 
     // Only animate on desktop with no reduced-motion preference
     mm.add(
-      "(min-width: 768px)",
+      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
       () => {
         const tween = gsap.fromTo(
           el,

@@ -144,6 +144,18 @@ export const configuracion = pgTable(
   (t) => [unique("idx_configuracion_singleton").on(t.singleton_key)]
 );
 
+export const programasDonacion = pgTable("programas_donacion", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  titulo: varchar("titulo", { length: 255 }).notNull(),
+  descripcion: text("descripcion"),
+  imagen_url: varchar("imagen_url", { length: 500 }),
+  link_mercadopago: varchar("link_mercadopago", { length: 1000 }).notNull(),
+  activo: boolean("activo").notNull().default(true),
+  orden: integer("orden").notNull().default(0),
+  creado_en: timestamp("creado_en", { withTimezone: true }).defaultNow(),
+  actualizado_en: timestamp("actualizado_en", { withTimezone: true }).defaultNow(),
+});
+
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 export type User = typeof user.$inferSelect;
@@ -152,3 +164,4 @@ export type Categoria = typeof categorias.$inferSelect;
 export type Producto = typeof productos.$inferSelect;
 export type Orden = typeof ordenes.$inferSelect;
 export type Configuracion = typeof configuracion.$inferSelect;
+export type ProgramaDonacionRow = typeof programasDonacion.$inferSelect;

@@ -1,0 +1,13 @@
+{
+  "auth": {
+    "aws_region": "",
+    "user_pool_id": "",
+    "user_pool_client_id": ""
+  },
+  "data": {
+    "url": "",
+    "aws_region": "",
+    "default_authorization_type": "API_KEY",
+    "authorization_types": ["API_KEY", "AMAZON_COGNITO_USER_POOLS"]
+  }
+}

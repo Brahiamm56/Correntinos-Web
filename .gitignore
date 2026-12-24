@@ -38,6 +38,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# Amplify local sandbox outputs are generated from the deployed backend.
+# Keep the checked-in placeholder until the first AWS deployment replaces it.
+
 # local dev config
 .mcp.json
 .claude/
@@ -45,3 +48,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel

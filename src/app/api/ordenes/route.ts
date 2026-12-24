@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
 import { getPublicConfiguration } from "@/lib/configuracion";
-import { db } from "@/db";
-import { ordenes, productos as productosTable } from "@/db/schema";
-import { eq, inArray } from "drizzle-orm";
+import { createOrden, listProductos, reserveProductoStock } from "@/lib/amplify-data";
+import { getServerIdentity } from "@/lib/amplify-server";
 
 type IncomingOrderProduct = {
   id: string;
@@ -129,21 +127,12 @@ export async function POST(request: NextRequest) {
     }
 
     // Associate the order only when there is an active session. Guest checkout remains valid.
-    const session = await auth.api.getSession({ headers: request.headers }).catch(() => null);
-    const userId = session?.user?.id ?? null;
+    const identity = await getServerIdentity();
+    const userId = identity?.id ?? null;
 
-    // Validate stock and price with Neon DB
+    // Validate stock and price with Amplify Data
     const productIds = requestedProducts.data.map((item) => item.id);
-    const dbProducts = await db
-      .select({
-        id: productosTable.id,
-        nombre: productosTable.nombre,
-        precio: productosTable.precio,
-        stock: productosTable.stock,
-        activo: productosTable.activo,
-      })
-      .from(productosTable)
-      .where(inArray(productosTable.id, productIds));
+    const dbProducts = (await listProductos()).filter((product) => productIds.includes(product.id));
 
     const dbProductsMap = new Map(dbProducts.map((p) => [p.id, p]));
     const validatedProducts: ValidatedOrderProduct[] = [];
@@ -184,33 +173,23 @@ export async function POST(request: NextRequest) {
     const configuration = await getPublicConfiguration();
 
     // Create order
-    const [createdOrder] = await db
-      .insert(ordenes)
-      .values({
-        usuario_id: userId,
-        cliente_nombre,
-        cliente_email,
-        cliente_telefono,
-        cliente_direccion,
-        cliente_ciudad,
-        productos: validatedProducts,
-        total: calculatedTotal.toString(),
-        numero_orden,
-        estado: "pendiente",
-      })
-      .returning({
-        id: ordenes.id,
-        numero_orden: ordenes.numero_orden,
-        total: ordenes.total,
-      });
+    const createdOrder = await createOrden({
+      usuario_id: userId,
+      cliente_nombre,
+      cliente_email,
+      cliente_telefono,
+      cliente_direccion,
+      cliente_ciudad,
+      productos: validatedProducts,
+      total: calculatedTotal,
+      numero_orden,
+      authMode: identity ? "userPool" : "apiKey",
+    });
 
-    // Update stock
+    // Reserve stock through a public, validated backend mutation. The route
+    // never receives permission to update product records directly.
     for (const item of validatedProducts) {
-      const currentStock = dbProductsMap.get(item.id)?.stock ?? 0;
-      await db
-        .update(productosTable)
-        .set({ stock: Math.max(0, currentStock - item.cantidad) })
-        .where(eq(productosTable.id, item.id));
+      await reserveProductoStock(item.id, item.cantidad);
     }
 
     const whatsapp_url = buildWhatsAppUrl({

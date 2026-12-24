@@ -14,6 +14,8 @@ function RegisterForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [confirmationRequired, setConfirmationRequired] = useState(false);
+  const [confirmationCode, setConfirmationCode] = useState("");
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect") || "/";
@@ -31,7 +33,7 @@ function RegisterForm() {
     }
 
     try {
-      const { error: signUpError } = await authClient.signUp.email({
+      const { data, error: signUpError } = await authClient.signUp.email({
         name: nombre,
         email,
         password,
@@ -43,6 +45,12 @@ function RegisterForm() {
         return;
       }
 
+      if (data?.nextStep?.signUpStep === "CONFIRM_SIGN_UP") {
+        setConfirmationRequired(true);
+        setLoading(false);
+        return;
+      }
+
       await initialize();
       router.push(redirect);
       router.refresh();
@@ -50,6 +58,27 @@ function RegisterForm() {
       setError(err instanceof Error ? err.message : "Error inesperado");
       setLoading(false);
     }
+  }
+
+  async function handleConfirmation(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    const confirmation = await authClient.confirmSignUp(email, confirmationCode);
+    if (confirmation.error) {
+      setError(confirmation.error.message);
+      setLoading(false);
+      return;
+    }
+    const login = await authClient.signIn.email({ email, password });
+    if (login.error) {
+      setError(login.error.message);
+      setLoading(false);
+      return;
+    }
+    await initialize();
+    router.push(redirect);
+    router.refresh();
   }
 
   return (
@@ -66,6 +95,17 @@ function RegisterForm() {
             </p>
           </div>
 
+          {confirmationRequired ? (
+          <form onSubmit={handleConfirmation} className="space-y-4">
+            <p className="text-sm text-[var(--gris-calido)]">Te enviamos un código de confirmación a {email}.</p>
+            <div>
+              <label htmlFor="confirmationCode" className="block text-sm font-semibold mb-1.5 text-[var(--gris-medio)]">Código de confirmación</label>
+              <input id="confirmationCode" type="text" required value={confirmationCode} onChange={(e) => setConfirmationCode(e.target.value)} className="field text-sm" autoComplete="one-time-code" />
+            </div>
+            {error && <p role="alert" className="border-l-2 border-red-600 py-2 pl-3 text-sm text-red-700">{error}</p>}
+            <button type="submit" disabled={loading} className="btn-primary w-full justify-center disabled:opacity-50">{loading ? "Confirmando..." : "Confirmar cuenta"}</button>
+          </form>
+          ) : (
           <form onSubmit={handleRegister} className="space-y-4">
             <div>
               <label htmlFor="nombre" className="block text-sm font-semibold mb-1.5 text-[var(--gris-medio)]">
@@ -123,6 +163,7 @@ function RegisterForm() {
               {loading ? "Creando cuenta..." : "Registrarse"}
             </button>
           </form>
+          )}
 
           <p className="text-center text-sm text-[var(--gris-calido)] mt-6">
             ¿Ya tenés cuenta?{" "}

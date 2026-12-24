@@ -1,9 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
-import { desc } from "drizzle-orm";
-import { db } from "@/db";
-import { configuracion } from "@/db/schema";
+import { getConfiguracionRow } from "@/lib/amplify-data";
 
 export type PublicConfiguration = {
   email: string;
@@ -28,14 +26,8 @@ const defaults: PublicConfiguration = {
 
 export const getPublicConfiguration = cache(async (): Promise<PublicConfiguration> => {
   try {
-    const [row] = await db
-      .select()
-      .from(configuracion)
-      .orderBy(desc(configuracion.actualizado_en))
-      .limit(1);
-
+    const row = await getConfiguracionRow();
     if (!row) return defaults;
-
     return {
       email: row.email_fundacion?.trim() || defaults.email,
       phone: row.telefono_fundacion?.trim() || defaults.phone,

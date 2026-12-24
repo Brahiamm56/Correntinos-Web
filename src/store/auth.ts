@@ -26,28 +26,26 @@ export const useAuthStore = create<AuthState>((set) => ({
   initialize: async () => {
     try {
       const session = await authClient.getSession();
-      if (session?.data?.user) {
-        const u = session.data.user as typeof session.data.user & { role?: string };
-        const userObj: AuthUser = {
-          id: u.id,
-          email: u.email,
-          name: u.name,
-          image: u.image ?? null,
-          role: u.role ?? "usuario",
-        };
-        const profileObj: Usuario = {
+      const u = session.data?.user;
+      if (!u) {
+        set({ user: null, profile: null, loading: false });
+        return;
+      }
+
+      const now = new Date().toISOString();
+      set({
+        user: u,
+        profile: {
           id: u.id,
           email: u.email,
           nombre: u.name,
           foto_perfil: u.image ?? null,
-          rol: (u.role as "usuario" | "admin") || "usuario",
-          creado_en: u.createdAt ? new Date(u.createdAt).toISOString() : new Date().toISOString(),
-          actualizado_en: u.updatedAt ? new Date(u.updatedAt).toISOString() : new Date().toISOString(),
-        };
-        set({ user: userObj, profile: profileObj, loading: false });
-      } else {
-        set({ user: null, profile: null, loading: false });
-      }
+          rol: u.role === "admin" ? "admin" : "usuario",
+          creado_en: now,
+          actualizado_en: now,
+        },
+        loading: false,
+      });
     } catch {
       set({ user: null, profile: null, loading: false });
     }

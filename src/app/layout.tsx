@@ -4,6 +4,7 @@ import "./globals.css";
 import "./public.css";
 import PublicShell from "@/components/PublicShell";
 import AuthProvider from "@/components/AuthProvider";
+import ConfigureAmplifyClientSide from "@/components/ConfigureAmplifyClientSide";
 import { getPublicConfiguration } from "@/lib/configuracion";
 
 const headingFont = DM_Serif_Display({
@@ -78,6 +79,7 @@ export default async function RootLayout({
       className={`${headingFont.variable} ${bodyFont.variable} h-full antialiased`}
     >
       <body className="noise-overlay min-h-full flex flex-col">
+        <ConfigureAmplifyClientSide />
         <AuthProvider>
           <PublicShell email={configuration.email} whatsapp={configuration.whatsapp} location={configuration.location}>
             {children}

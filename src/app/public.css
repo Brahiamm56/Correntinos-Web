@@ -84,8 +84,10 @@
 .public-site .hero-scene h1 { font-size: clamp(3.1rem, 6.4vw, 5.65rem); max-width: 12ch; line-height: 1.01; }
 .public-site .hero-eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; border: 1px solid #ffffff40; border-radius: 999px; padding: 0.4rem 0.8rem; margin-bottom: 1.5rem; color: #fff; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; }
 .public-site .hero-eyebrow::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--dorado); }
-.public-site .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }
+.public-site .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: 2rem; }
 .public-site .hero-actions .action-link { color: white; align-self: center; }
+.public-site .hero-secondary-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding: 0.8rem 1.3rem; border: 1px solid #ffffff48; border-radius: 999px; background: #071f1759; backdrop-filter: blur(8px); color: #fff; font-size: 0.95rem; font-weight: 600; transition: background-color 200ms ease, border-color 200ms ease; }
+.public-site .hero-secondary-btn:hover { background: #ffffff20; border-color: #ffffff80; }
 .public-site .trust-bridge { position: relative; z-index: 5; margin-block: -2.75rem; background: transparent; }
 .public-site .trust-bridge-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 0.72fr) minmax(0, 1fr); align-items: stretch; min-height: 5.8rem; overflow: hidden; border: 1px solid #ffffff32; border-radius: 0.9rem; background: #071f17b8; box-shadow: 0 1.25rem 3rem #071f1740; backdrop-filter: blur(14px); }
 .public-site .trust-side { min-width: 0; display: flex; align-items: center; overflow: hidden; }
@@ -207,11 +209,11 @@
   .public-site .brand-symbol { width: 2.1rem; height: 2.1rem; }
   .public-site .brand-wordmark { font-size: 1.15rem; }
   .public-site .brand-wordmark > span { font-size: 0.6rem; letter-spacing: 0; }
-  .public-site .hero-scene { min-height: 35rem; }
-  .public-site .hero-content { padding-block: 3.5rem 2.75rem; }
-  .public-site .hero-scene h1 { font-size: clamp(2.9rem, 12vw, 3.7rem); }
-  .public-site .hero-actions { flex-direction: column; align-items: stretch; gap: 0.75rem; }
-  .public-site .hero-actions .action-link { align-self: center; }
+  .public-site .hero-scene { min-height: clamp(32rem, 84svh, 40rem); }
+  .public-site .hero-content { padding-block: 2.75rem 2.5rem; }
+  .public-site .hero-scene h1 { font-size: clamp(2.45rem, 10.5vw, 3.45rem); }
+  .public-site .hero-actions { flex-direction: column; align-items: stretch; gap: 0.75rem; margin-top: 1.5rem; }
+  .public-site .hero-actions .action-primary, .public-site .hero-actions .hero-secondary-btn { width: 100%; justify-content: center; }
   .public-site .trust-bridge { margin-block: 0; }
   .public-site .trust-bridge-inner { display: flex; flex-direction: column; min-height: 0; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; }
   .public-site .trust-central { order: 1; min-height: 0; padding: 0.45rem 0.75rem 0.55rem; border: 0; background: linear-gradient(90deg, transparent, #123f31f2 12%, #123f31f2 88%, transparent); }

@@ -1,34 +1,36 @@
+import { fetchAuthSession } from "aws-amplify/auth/server";
 import { NextResponse, type NextRequest } from "next/server";
-import { auth } from "@/lib/auth";
+import { runWithAmplifyServerContext } from "@/lib/amplify-server";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-
-  // Protect admin and perfil routes
   const isAdminRoute = pathname.startsWith("/admin");
   const isPerfilRoute = pathname.startsWith("/perfil");
+  const response = NextResponse.next();
 
-  if (isAdminRoute || isPerfilRoute) {
-    const session = await auth.api.getSession({ headers: request.headers });
-    if (!session?.user) {
-      const loginUrl = request.nextUrl.clone();
-      loginUrl.pathname = "/auth/login";
-      loginUrl.searchParams.set("redirect", pathname);
-      return NextResponse.redirect(loginUrl);
-    }
+  const session = await runWithAmplifyServerContext({
+    nextServerContext: { request, response },
+    operation: (contextSpec) => fetchAuthSession(contextSpec),
+  }).catch(() => null);
 
-    const currentUser = session.user as typeof session.user & { role?: string };
-    if (isAdminRoute && currentUser.role !== "admin") {
+  const authenticated = Boolean(session?.tokens?.accessToken && session?.tokens?.idToken);
+  if ((isAdminRoute || isPerfilRoute) && !authenticated) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/auth/login";
+    loginUrl.searchParams.set("redirect", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (isAdminRoute) {
+    const groups = session?.tokens?.accessToken?.payload["cognito:groups"];
+    if (!Array.isArray(groups) || !groups.includes("ADMINS")) {
       return NextResponse.redirect(new URL("/", request.url));
     }
   }
 
-  return NextResponse.next();
+  return response;
 }
 
 export const config = {
-  matcher: [
-    "/admin/:path*",
-    "/perfil/:path*",
-  ],
+  matcher: ["/admin/:path*", "/perfil/:path*"],
 };

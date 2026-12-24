@@ -3,7 +3,8 @@
 import { useAuthStore } from "@/store/auth";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { getUserOrders, updateUserName } from "@/app/perfil/actions";
+import { getUserOrders } from "@/app/perfil/actions";
+import { authClient } from "@/lib/auth-client";
 import Image from "next/image";
 import Link from "next/link";
 import type { Orden } from "@/types/database";
@@ -37,7 +38,7 @@ export default function PerfilPage() {
     const nextNombre = nombre ?? profile?.nombre ?? "";
     setSaving(true);
     setError("");
-    const res = await updateUserName(nextNombre);
+    const res = await authClient.updateName(nextNombre);
     setSaving(false);
     if (!res.error) {
       setSaved(true);

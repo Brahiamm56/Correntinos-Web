@@ -143,19 +143,17 @@ export default function QuienesSomosPage() {
                     ))}
                   </div>
                 </div>
-                <div className="grid gap-8 border-b border-[var(--border-strong)] py-8 sm:grid-cols-2 sm:gap-10">
-                  <div className="flex flex-col">
-                    <h3 className="text-xl sm:text-2xl">Equipo de Coordinación</h3>
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--gris-calido)]">
-                      Lidera, organiza y acompaña los proyectos para asegurar su desarrollo e impacto.
-                    </p>
-                  </div>
-                  <div className="flex flex-col">
-                    <h3 className="text-xl sm:text-2xl">Voluntariado</h3>
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--gris-calido)]">
-                      Más de 90 personas aportan tiempo y energía en distintos puntos del NEA.
-                    </p>
-                  </div>
+                <div className="border-b border-[var(--border-strong)] py-8">
+                  <h3 className="text-xl sm:text-2xl">Equipo de Coordinación</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--gris-calido)]">
+                    Lidera, organiza y acompaña los proyectos para asegurar su desarrollo e impacto.
+                  </p>
+                </div>
+                <div className="border-b border-[var(--border-strong)] py-8">
+                  <h3 className="text-xl sm:text-2xl">Voluntariado</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--gris-calido)]">
+                    Más de 90 personas aportan tiempo y energía en distintos puntos del NEA.
+                  </p>
                 </div>
               </div>
             </div>

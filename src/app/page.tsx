@@ -4,24 +4,29 @@ import {
   ArrowRight,
   Calendar,
   Compass,
+  DiplomaCheck,
   Globe,
+  HandHeart,
+  Handshake,
+  Heart,
   Leaf,
+  MapPoint,
+  ShieldCheck,
   Tree,
   Users,
 } from "reicon-react";
 import AnimatedSection from "@/components/AnimatedSection";
+import CorrientesMap from "@/components/CorrientesMap";
 import DonationBanner from "@/components/DonationBanner";
 import HeroScene from "@/components/HeroScene";
 import ImpactSection from "@/components/ImpactSection";
 import ProductsCarousel from "@/components/ProductsCarousel";
 import StatsCounter from "@/components/StatsCounter";
-import TrustMarquee from "@/components/TrustMarquee";
-import { db } from "@/db";
-import { categorias, productos } from "@/db/schema";
 import { getNoticiaExcerpt, getPublishedNoticias } from "@/lib/noticias";
 import { getPublicConfiguration } from "@/lib/configuracion";
-import type { Categoria, Producto } from "@/types/database";
-import { desc, eq } from "drizzle-orm";
+import { listProductos, listProgramasDonacion } from "@/lib/amplify-data";
+
+export const dynamic = "force-dynamic";
 
 const stats = [
   { value: 90, suffix: "+", label: "Voluntarios", Icon: Users },
@@ -30,10 +35,106 @@ const stats = [
   { value: 100, suffix: "+", label: "Emprendedores sustentables", Icon: Tree },
 ];
 
-const trustSignals = [
-  { value: "Corrientes", label: "Nuestro punto de partida" },
-  { value: "90+", label: "Personas voluntarias" },
-  { value: "NEA", label: "Una agenda regional" },
+const institutionalCredentials = [
+  {
+    Icon: ShieldCheck,
+    title: "Fundación constituida",
+    detail: "Desde 2023 contamos con personería jurídica formal en la provincia de Corrientes.",
+  },
+  {
+    Icon: Globe,
+    title: "LCOY 2022 y red global",
+    detail: "Organizamos la Cumbre Climática de las Juventudes (+400 jóvenes de 20 provincias) y participamos en RCOY, COY y C40.",
+  },
+  {
+    Icon: DiplomaCheck,
+    title: "Incidencia concreta",
+    detail: "Impulsamos políticas locales como la ordenanza municipal \"Corrientes sin colillas\".",
+  },
+  {
+    Icon: Leaf,
+    title: "Educación en territorio",
+    detail: "Más de 300 estudiantes de 10 escuelas participaron en talleres del programa Ñangareko Yvy.",
+  },
+];
+
+const territorialFronts = [
+  {
+    title: "Escuelas y juventudes",
+    detail: "Talleres participativos y formación ambiental en instituciones educativas de Corrientes.",
+  },
+  {
+    title: "Humedales y reservas urbanas",
+    detail: "Actividades de cuidado, limpieza y visibilización en espacios como el Parque Caraguatá.",
+  },
+  {
+    title: "Economía circular local",
+    detail: "Articulación y fortalecimiento para más de 100 emprendimientos sustentables.",
+  },
+  {
+    title: "Agenda pública del NEA",
+    detail: "Representación regional en foros nacionales e internacionales de acción climática.",
+  },
+];
+
+const communityVoices = [
+  {
+    area: "Educación ambiental · Ñangareko Yvy",
+    quote:
+      "Llevar el debate climático al aula con juegos, datos locales y escucha activa convierte la preocupación de las juventudes en proyectos reales dentro de sus escuelas.",
+    attribution: "Equipo de Educación Ambiental",
+    image: "/Concientizacion/concientizacion2.png",
+    alt: "Talleres educativos y preparación del suelo junto a la comunidad",
+  },
+  {
+    area: "Participación ciudadana · Voluntariado",
+    quote:
+      "Más de 90 personas sostienen jornadas en territorio, relevamientos y campañas de concientización demostrando que organizarse transforma la realidad cercana.",
+    attribution: "Voluntariado en territorio",
+    image: "/participacion-ciudadana/Participacion-ciudadana.jpg",
+    alt: "Personas voluntarias participando en una jornada socioambiental",
+  },
+  {
+    area: "Economía circular · Red Sustentable",
+    quote:
+      "Acompañar a emprendedores que producen con criterio ambiental fortalece la economía local mientras reduce residuos e impulsa hábitos responsables en Corrientes.",
+    attribution: "Red de Emprendedores Sustentables",
+    image: "/accion-climatica/accion-climatica-1.jpg",
+    alt: "Acción climática y articulación comunitaria en el NEA",
+  },
+];
+
+const participationWays = [
+  {
+    Icon: Heart,
+    eyebrow: "Aporte económico",
+    title: "Doná a un programa activo",
+    description:
+      "Elegí una línea de trabajo vigente y realizá tu contribución directa por Mercado Pago para sostener acciones continuas.",
+    cta: "Ir a donaciones",
+    href: "/donaciones",
+    primary: true,
+  },
+  {
+    Icon: HandHeart,
+    eyebrow: "Voluntariado y talento",
+    title: "Sumate al equipo",
+    description:
+      "Participá en jornadas territoriales, investigación, comunicación o talleres educativos según tu tiempo y habilidades.",
+    cta: "Trabajá con nosotros",
+    href: "/trabaja-con-nosotros",
+    primary: false,
+  },
+  {
+    Icon: Handshake,
+    eyebrow: "Instituciones y empresas",
+    title: "Proponé una alianza",
+    description:
+      "Articulamos con escuelas, municipios, organizaciones y empresas para multiplicar proyectos de impacto en la región.",
+    cta: "Contactanos",
+    href: "/contacto",
+    primary: false,
+  },
 ];
 
 const fallbackNewsCovers = [
@@ -45,45 +146,19 @@ const fallbackNewsCovers = [
 
 async function getFeaturedProductos() {
   try {
-    const rows = await db
-      .select({
-        id: productos.id,
-        nombre: productos.nombre,
-        descripcion: productos.descripcion,
-        precio: productos.precio,
-        stock: productos.stock,
-        imagen_url: productos.imagen_url,
-        categoria_id: productos.categoria_id,
-        activo: productos.activo,
-        creado_en: productos.creado_en,
-        actualizado_en: productos.actualizado_en,
-        categoria_nombre: categorias.nombre,
-        categoria_descripcion: categorias.descripcion,
-      })
-      .from(productos)
-      .leftJoin(categorias, eq(productos.categoria_id, categorias.id))
-      .where(eq(productos.activo, true))
-      .orderBy(desc(productos.creado_en))
-      .limit(12);
-
-    return rows.map((row) => ({
-      ...row,
-      precio: Number(row.precio),
-      stock: row.stock ?? 0,
-      activo: row.activo ?? true,
-      creado_en: row.creado_en?.toISOString() ?? new Date().toISOString(),
-      actualizado_en: row.actualizado_en?.toISOString() ?? new Date().toISOString(),
-      categoria: row.categoria_id
-        ? {
-            id: row.categoria_id,
-            nombre: row.categoria_nombre ?? "",
-            descripcion: row.categoria_descripcion ?? null,
-          }
-        : null,
-    })) as (Omit<Producto, "categoria"> & { categoria: Categoria | null })[];
+    return (await listProductos({ activeOnly: true })).slice(0, 12);
   } catch (error) {
     console.error("Error cargando productos destacados:", error);
-    return [] as (Omit<Producto, "categoria"> & { categoria: Categoria | null })[];
+    return [];
+  }
+}
+
+async function getActiveProgramas() {
+  try {
+    return await listProgramasDonacion({ activeOnly: true });
+  } catch (error) {
+    console.error("Error cargando programas de donación:", error);
+    return [];
   }
 }
 
@@ -97,9 +172,10 @@ const formatDate = (date: Date | string | null) =>
     : "Sin fecha";
 
 export default async function HomePage() {
-  const [latestNoticias, featuredProductos, configuration] = await Promise.all([
+  const [latestNoticias, featuredProductos, activeProgramas, configuration] = await Promise.all([
     getPublishedNoticias({ limit: 3 }),
     getFeaturedProductos(),
+    getActiveProgramas(),
     getPublicConfiguration(),
   ]);
   const featuredNews = latestNoticias[0];
@@ -107,39 +183,6 @@ export default async function HomePage() {
   return (
     <>
       <HeroScene intro={configuration.homeIntro} />
-
-      <section aria-label="Alcance de la fundación" className="trust-bridge">
-        <div className="section-container !py-0">
-          <div className="trust-bridge-inner">
-            <div className="trust-side trust-side-left" aria-hidden="true">
-              <TrustMarquee>
-                {[...trustSignals.slice(1), ...trustSignals.slice(1)].map((signal, index) => (
-                  <div key={`left-${signal.label}-${index}`} className="trust-marquee-item">
-                    <p>{signal.value}</p>
-                    <span>{signal.label}</span>
-                  </div>
-                ))}
-              </TrustMarquee>
-            </div>
-
-            <div className="trust-central">
-              <p>{trustSignals[0].value}</p>
-              <span>{trustSignals[0].label}</span>
-            </div>
-
-            <div className="trust-side trust-side-right" aria-hidden="true">
-              <TrustMarquee reverse>
-                {[...trustSignals.slice(1).reverse(), ...trustSignals.slice(1).reverse()].map((signal, index) => (
-                  <div key={`right-${signal.label}-${index}`} className="trust-marquee-item">
-                    <p>{signal.value}</p>
-                    <span>{signal.label}</span>
-                  </div>
-                ))}
-              </TrustMarquee>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <section id="mision" className="relative isolate overflow-hidden dark-section">
         <div className="absolute inset-0 -z-10">
@@ -173,16 +216,18 @@ export default async function HomePage() {
 
       <ImpactSection />
 
+      <DonationBanner programas={activeProgramas} whatsapp={configuration.whatsapp} />
+
       <section id="impacto-numeros" className="paper-section">
         <div className="section-container !py-16 sm:!py-20">
           <AnimatedSection>
             <div className="grid gap-6 border-b border-[var(--border-strong)] pb-8 lg:grid-cols-2 lg:items-end">
               <div>
-                <span className="section-label">Impacto</span>
+                <span className="section-label">Impacto y transparencia</span>
                 <h2 className="section-title">Resultados que vuelven al territorio.</h2>
               </div>
               <p className="text-[var(--gris-calido)]">
-                Medimos para aprender, rendir cuentas y ampliar el alcance de cada iniciativa.
+                Medimos nuestro trabajo, rendimos cuentas de forma abierta y fortalecemos redes locales e internacionales.
               </p>
             </div>
           </AnimatedSection>
@@ -202,16 +247,124 @@ export default async function HomePage() {
               );
             })}
           </div>
+
+          <div className="mt-10 border-t border-[var(--border-strong)] pt-10">
+            <AnimatedSection>
+              <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div>
+                  <span className="section-label">Respaldo institucional</span>
+                  <h3 className="text-2xl sm:text-3xl">Trayectoria verificable desde Corrientes.</h3>
+                </div>
+                <Link href="/quienes-somos" className="action-link">
+                  Conocé nuestra historia y valores <ArrowRight size={17} />
+                </Link>
+              </div>
+            </AnimatedSection>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {institutionalCredentials.map((item, index) => {
+                const Icon = item.Icon;
+                return (
+                  <AnimatedSection key={item.title} delay={index * 65} className="h-full">
+                    <article className="surface-card flex h-full flex-col !p-5">
+                      <span className="impact-icon !h-10 !w-10">
+                        <Icon size={20} />
+                      </span>
+                      <h4 className="mt-4 font-sans text-base font-bold text-[var(--verde-profundo)]">
+                        {item.title}
+                      </h4>
+                      <p className="mt-2 text-sm leading-relaxed text-[var(--gris-calido)]">
+                        {item.detail}
+                      </p>
+                    </article>
+                  </AnimatedSection>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="territorio" className="border-y border-[var(--border)] bg-white">
+        <div className="section-container !py-16 sm:!py-20">
           <AnimatedSection>
-            <p className="flex items-start gap-3 border-t border-[var(--border-strong)] pt-6 text-sm font-semibold leading-relaxed text-[var(--verde-profundo)]">
-              <Globe size={20} className="mt-0.5 shrink-0 text-[var(--verde-hoja)]" />
-              Organizadores de la Cumbre Climática de las Juventudes 2022.
-            </p>
+            <div className="mb-10 grid gap-6 border-b border-[var(--border)] pb-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end">
+              <div>
+                <span className="section-label">
+                  <MapPoint size={15} /> Dónde actuamos
+                </span>
+                <h2 className="section-title">Raíz en Corrientes, proyección en el NEA.</h2>
+              </div>
+              <p className="text-[var(--gris-calido)]">
+                Cada proyecto responde a problemáticas reales de nuestra provincia y articula comunidades, escuelas e instituciones.
+              </p>
+            </div>
+          </AnimatedSection>
+
+          <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {territorialFronts.map((front, index) => (
+              <AnimatedSection key={front.title} delay={index * 60}>
+                <div className="border-l-2 border-[var(--verde-hoja)] pl-4">
+                  <h3 className="font-sans text-base font-bold text-[var(--verde-profundo)]">
+                    {front.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--gris-calido)]">
+                    {front.detail}
+                  </p>
+                </div>
+              </AnimatedSection>
+            ))}
+          </div>
+
+          <AnimatedSection delay={100}>
+            <CorrientesMap />
           </AnimatedSection>
         </div>
       </section>
 
-      <section id="ultimas-noticias" className="bg-white">
+      <section id="voces" className="paper-section">
+        <div className="section-container !py-16 sm:!py-20">
+          <AnimatedSection>
+            <div className="mb-10 flex flex-col justify-between gap-5 border-b border-[var(--border-strong)] pb-7 sm:flex-row sm:items-end">
+              <div>
+                <span className="section-label">En primera persona</span>
+                <h2 className="section-title">Así se construye el cambio en comunidad.</h2>
+              </div>
+              <Link href="/trabaja-con-nosotros" className="action-link">
+                Sumate al equipo <ArrowRight size={17} />
+              </Link>
+            </div>
+          </AnimatedSection>
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {communityVoices.map((voice, index) => (
+              <AnimatedSection key={voice.area} delay={index * 80} className="h-full">
+                <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-white">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--verde-palido)]">
+                    <Image
+                      src={voice.image}
+                      alt={voice.alt}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
+                    <span className="tag">{voice.area}</span>
+                    <blockquote className="mt-4 flex-1 text-base leading-relaxed text-[var(--verde-profundo)]">
+                      “{voice.quote}”
+                    </blockquote>
+                    <p className="mt-5 border-t border-[var(--border)] pt-4 text-xs font-bold uppercase tracking-[0.08em] text-[var(--verde-hoja)]">
+                      {voice.attribution}
+                    </p>
+                  </div>
+                </article>
+              </AnimatedSection>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="ultimas-noticias" className="border-t border-[var(--border)] bg-white">
         <div className="section-container !py-16 sm:!py-20">
           <AnimatedSection>
             <div className="mb-10 flex flex-col justify-between gap-5 border-b border-[var(--border)] pb-7 sm:flex-row sm:items-end">
@@ -294,7 +447,52 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <DonationBanner />
+      <section id="participar" className="warm-section border-y border-[var(--dorado)]/25">
+        <div className="section-container !py-16 sm:!py-20">
+          <AnimatedSection>
+            <div className="mb-10 grid gap-6 border-b border-[var(--border-strong)] pb-8 lg:grid-cols-2 lg:items-end">
+              <div>
+                <span className="section-label">Cómo ser parte</span>
+                <h2 className="section-title">Tres formas concretas de involucrarte hoy.</h2>
+              </div>
+              <p className="text-[var(--gris-calido)]">
+                Ya sea con un aporte económico, tiempo como voluntario o una alianza institucional, tu participación multiplica el impacto.
+              </p>
+            </div>
+          </AnimatedSection>
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {participationWays.map((way, index) => {
+              const Icon = way.Icon;
+              return (
+                <AnimatedSection key={way.title} delay={index * 80} className="h-full">
+                  <article className="surface-card flex h-full flex-col">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="impact-icon">
+                        <Icon size={22} />
+                      </span>
+                      <span className="tag">{way.eyebrow}</span>
+                    </div>
+                    <h3 className="mt-6 text-2xl">{way.title}</h3>
+                    <p className="mt-3 flex-1 text-sm leading-relaxed text-[var(--gris-calido)]">
+                      {way.description}
+                    </p>
+                    <div className="mt-7">
+                      <Link
+                        href={way.href}
+                        className={way.primary ? "action-primary w-full justify-center" : "action-link"}
+                      >
+                        {way.cta} <ArrowRight size={17} />
+                      </Link>
+                    </div>
+                  </article>
+                </AnimatedSection>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       <ProductsCarousel productos={featuredProductos} />
     </>
   );

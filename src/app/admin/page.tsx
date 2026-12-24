@@ -1,30 +1,22 @@
 import Link from "next/link";
 import { Clock, DollarSign, Newspaper, Package } from "lucide-react";
-import { count, desc, eq, sum } from "drizzle-orm";
-import { db } from "@/db";
-import { noticias, ordenes } from "@/db/schema";
+import { listNoticias, listOrdenes } from "@/lib/amplify-data";
 
 export const dynamic = "force-dynamic";
 
 async function loadDashboard() {
   try {
-    const [ordersCount, pendingCount, newsCount, amountResult, pendingRows, latestOrders, latestNews] =
-      await Promise.all([
-        db.select({ value: count() }).from(ordenes),
-        db.select({ value: count() }).from(ordenes).where(eq(ordenes.estado, "pendiente")),
-        db.select({ value: count() }).from(noticias),
-        db.select({ value: sum(ordenes.total) }).from(ordenes),
-        db.select().from(ordenes).where(eq(ordenes.estado, "pendiente")).orderBy(desc(ordenes.creado_en)).limit(5),
-        db.select().from(ordenes).orderBy(desc(ordenes.creado_en)).limit(5),
-        db.select().from(noticias).orderBy(desc(noticias.fecha_creacion)).limit(5),
-      ]);
+    const [orders, news] = await Promise.all([listOrdenes(), listNoticias()]);
+    const pendingRows = orders.filter((order) => order.estado === "pendiente").slice(0, 5);
+    const latestOrders = orders.slice(0, 5);
+    const latestNews = news.slice(0, 5);
 
     return {
       data: {
-        totalOrders: ordersCount[0]?.value ?? 0,
-        pendingOrders: pendingCount[0]?.value ?? 0,
-        totalNews: newsCount[0]?.value ?? 0,
-        totalAmount: Number(amountResult[0]?.value ?? 0),
+        totalOrders: orders.length,
+        pendingOrders: orders.filter((order) => order.estado === "pendiente").length,
+        totalNews: news.length,
+        totalAmount: orders.reduce((sum, order) => sum + Number(order.total), 0),
         pendingRows,
         latestOrders,
         latestNews,
@@ -73,7 +65,7 @@ export default async function AdminDashboard() {
     <div>
       <header className="flex flex-col gap-5 border-b border-gray-300 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div><p className="text-xs font-bold uppercase tracking-[0.12em] text-gray-500">Administración</p><h1 className="mt-2 text-3xl font-bold text-gray-950">Resumen operativo</h1></div>
-        <div><p className="max-w-md text-sm text-gray-500">Una vista rápida del contenido, los pedidos y las tareas que necesitan atención.</p><nav aria-label="Accesos rápidos" className="mt-3 flex flex-wrap gap-4 text-sm font-semibold"><Link href="/admin/noticias" className="text-[var(--verde-hoja)] hover:underline">Gestionar noticias</Link><Link href="/admin/productos" className="text-[var(--verde-hoja)] hover:underline">Gestionar productos</Link><Link href="/admin/pedidos" className="text-[var(--verde-hoja)] hover:underline">Ver pedidos</Link></nav></div>
+        <div><p className="max-w-md text-sm text-gray-500">Una vista rápida del contenido, los pedidos y las tareas que necesitan atención.</p><nav aria-label="Accesos rápidos" className="mt-3 flex flex-wrap gap-4 text-sm font-semibold"><Link href="/admin/noticias" className="text-[var(--verde-hoja)] hover:underline">Gestionar noticias</Link><Link href="/admin/productos" className="text-[var(--verde-hoja)] hover:underline">Gestionar productos</Link><Link href="/admin/pedidos" className="text-[var(--verde-hoja)] hover:underline">Ver pedidos</Link><Link href="/admin/donaciones" className="text-[var(--verde-hoja)] hover:underline">Gestionar donaciones</Link></nav></div>
       </header>
 
       <section aria-label="Indicadores" className="mt-8 grid sm:grid-cols-2 xl:grid-cols-4">

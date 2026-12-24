@@ -92,6 +92,7 @@ export default function Header({ whatsapp, email }: { whatsapp: string; email: s
             <ShoppingCart size={21} />{cartCount > 0 && <span className="cart-badge cart-pop">{cartCount}</span>}
           </Link>
           <Link href={accountHref} className="icon-button hidden lg:inline-flex" aria-label={user ? "Mi perfil" : "Ingresar"} title={user ? "Mi perfil" : "Ingresar"}><User size={21} /></Link>
+          <Link href="/donaciones" className="action-primary !min-h-9 !px-3.5 !py-1.5 !text-xs sm:!text-sm lg:!hidden">Donar</Link>
           <Link href="/donaciones" className="action-primary !hidden lg:!inline-flex">Colaborar <ArrowRight size={16} /></Link>
           <button ref={menuButtonRef} type="button" onClick={() => setOpenPath(pathname)} className="icon-button lg:!hidden" aria-controls="mobile-navigation" aria-label="Abrir menú" aria-expanded={menuOpen} data-navigation-ready={clientReady ? "true" : undefined}><Menu size={23} /></button>
         </div>

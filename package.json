@@ -15,7 +15,9 @@
     "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
+    "@aws-amplify/adapter-nextjs": "^1.8.2",
     "@neondatabase/serverless": "^1.1.0",
+    "aws-amplify": "^6.22.3",
     "better-auth": "^1.7.1",
     "cheerio": "^1.2.0",
     "cloudinary": "^2.10.0",
@@ -31,6 +33,9 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
+    "@aws-amplify/backend": "^1.25.1",
+    "@aws-amplify/backend-cli": "^1.10.1",
+    "@aws-sdk/client-cognito-identity-provider": "^3.1196.0",
     "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.62.1",
     "@tailwindcss/postcss": "^4",
